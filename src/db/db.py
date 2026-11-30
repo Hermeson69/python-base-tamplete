@@ -14,9 +14,14 @@ database_url = make_url(env.DATABASE_URL)
 if database_url.drivername == "postgresql":
     database_url = database_url.set(drivername="postgresql+asyncpg")
 
-connect_args = {}
-if database_url.port == 6543 and "ssl" not in database_url.query:
+connect_args: dict[str, Any] = {"timeout": 30}
+if (
+    database_url.port == 6543
+    or (database_url.host and database_url.host.endswith("supabase.com"))
+) and "ssl" not in database_url.query:
     connect_args["ssl"] = "require"
+if database_url.port == 6543:
+    connect_args["statement_cache_size"] = 0
 
 async_engine = create_async_engine(
     database_url,
@@ -33,10 +38,8 @@ async def get_async_session() -> AsyncGenerator[AsyncSession, Any]:
 
 
 async def init_db() -> None:
-    """Initialize the database with all tables"""
-    from ..modules.auth import AuthModel, ProfileModel  
+    """Verify database connectivity (schema is managed by Alembic migrations)."""
+    from sqlalchemy import text
 
-    async with async_engine.begin() as conn:
-        print("Creating database tables...")
-        await conn.run_sync(BaseModel.metadata.create_all)
-        print("Database tables created successfully!")
+    async with async_engine.connect() as conn:
+        await conn.execute(text("SELECT 1"))

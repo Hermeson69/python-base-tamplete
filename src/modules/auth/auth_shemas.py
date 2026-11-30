@@ -1,5 +1,6 @@
 import re
 from datetime import datetime
+from typing import Optional
 
 from pydantic import (
     BaseModel,
@@ -23,7 +24,7 @@ class RegisterClientSchema(BaseModel):
     name: str = Field(min_length=1)
     email: EmailStr
     password: str = Field(min_length=6)
-    phone: str | None = Field(default=None, min_length=1)
+    phone: Optional[str] = Field(default=None, min_length=1)
 
     @field_validator("password")
     @classmethod
@@ -78,8 +79,8 @@ class ORMModel(BaseModel):
 
 class ProfileResponseSchema(ORMModel):
     full_name: str
-    phone: str | None
-    avatar_image: str | None
+    phone: Optional[str]
+    avatar_image: Optional[str]
     created_at: datetime
 
 
@@ -114,7 +115,7 @@ class LogoutResponseSchema(ORMModel):
 
 class SendPasswordResetResponseSchema(ORMModel):
     email: EmailStr
-    user_token_id: str | None
+    user_token_id: Optional[str]
     expires_at: datetime
 
 

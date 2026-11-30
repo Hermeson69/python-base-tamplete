@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .auth_models import ProfileModel, UserModel
+from .auth_models import AuthModel, ProfileModel
 from .auth_shemas import RegisterClientSchema
 
 
@@ -10,8 +10,8 @@ class AuthRepository:
         session: AsyncSession,
         user_data: RegisterClientSchema,
         password_hash: str,
-    ) -> UserModel:
-        new_user = UserModel(
+    ) -> AuthModel:
+        new_user = AuthModel(
             email=user_data.email,
             password_hash=password_hash,
             profile=ProfileModel(

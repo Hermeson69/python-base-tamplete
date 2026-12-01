@@ -43,3 +43,4 @@ async def init_db() -> None:
 
     async with async_engine.connect() as conn:
         await conn.execute(text("SELECT 1"))
+    await async_engine.dispose()

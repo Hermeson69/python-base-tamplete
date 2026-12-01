@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     NODE_ENV: Literal["development", "production", "test"] = "development"
-    PORT: int = 8080
+    PORT: int = 8000
 
     DATABASE_URL: str
 

@@ -32,18 +32,30 @@ _auth_service = AuthService(_auth_repository, _jwt_service)
 _auth_controller = AuthController(_auth_service)
 
 
+def _error_example(code: str, message: str) -> dict:
+    return {
+        "application/json": {
+            "example": {"error": {"code": code, "message": message}}
+        }
+    }
+
+
 @auth_router.post(
     "/register",
+    operation_id="auth_register",
     response_model=RegisterResponseSchema,
+    response_description="Cliente registrado com sucesso",
     status_code=status.HTTP_201_CREATED,
     tags=["Auth"],
     summary="Registrar novo cliente",
     description="Cria um novo usuário e seu respectivo perfil no banco de dados.",
     responses={
-        201: {"description": "Cliente registrado com sucesso"},
         400: {
             "model": ErrorResponseSchema,
             "description": "Email já registrado ou dados inválidos",
+            "content": _error_example(
+                "EMAIL_ALREADY_IN_USE", "Este email já está registrado."
+            ),
         },
     },
 )
@@ -56,16 +68,20 @@ async def register(
 
 @auth_router.post(
     "/login",
+    operation_id="auth_login",
     response_model=LoginResponseSchema,
+    response_description="Login realizado com sucesso",
     status_code=status.HTTP_200_OK,
     tags=["Auth"],
     summary="Login do cliente",
     description="Autentica o cliente com email e senha e retorna o par de tokens JWT (access e refresh).",
     responses={
-        200: {"description": "Login realizado com sucesso"},
         401: {
             "model": ErrorResponseSchema,
             "description": "Email ou senha inválidos",
+            "content": _error_example(
+                "INVALID_CREDENTIALS", "Email ou senha inválidos."
+            ),
         },
     },
 )
@@ -78,20 +94,25 @@ async def login(
 
 @auth_router.post(
     "/jwt/refresh-token",
+    operation_id="auth_refresh_token",
     response_model=RefreshTokenResponseSchema,
+    response_description="Tokens renovados com sucesso",
     status_code=status.HTTP_200_OK,
     tags=["Auth"],
     summary="Renovar tokens JWT",
     description="Valida o refresh token e retorna um novo par de access e refresh token.",
     responses={
-        200: {"description": "Tokens renovados com sucesso"},
         401: {
             "model": ErrorResponseSchema,
             "description": "Refresh token inválido ou expirado",
+            "content": _error_example(
+                "INVALID_REFRESH_TOKEN", "Refresh token inválido ou expirado."
+            ),
         },
         404: {
             "model": ErrorResponseSchema,
             "description": "Usuário não encontrado",
+            "content": _error_example("USER_NOT_FOUND", "Usuário não encontrado."),
         },
     },
 )
@@ -104,20 +125,25 @@ async def refresh_token(
 
 @auth_router.post(
     "/logout",
+    operation_id="auth_logout",
     response_model=LogoutResponseSchema,
+    response_description="Logout realizado com sucesso",
     status_code=status.HTTP_200_OK,
     tags=["Auth"],
     summary="Logout / revogar refresh tokens",
     description="Valida o refresh token fornecido para encerrar a sessão do usuário.",
     responses={
-        200: {"description": "Logout realizado com sucesso"},
         401: {
             "model": ErrorResponseSchema,
             "description": "Refresh token inválido ou expirado",
+            "content": _error_example(
+                "INVALID_REFRESH_TOKEN", "Refresh token inválido ou expirado."
+            ),
         },
         404: {
             "model": ErrorResponseSchema,
             "description": "Usuário não encontrado",
+            "content": _error_example("USER_NOT_FOUND", "Usuário não encontrado."),
         },
     },
 )
@@ -130,14 +156,13 @@ async def logout(
 
 @auth_router.post(
     "/forgotpassword/send",
+    operation_id="auth_forgot_password_send",
     response_model=SendPasswordResetResponseSchema,
+    response_description="Solicitação processada com sucesso",
     status_code=status.HTTP_200_OK,
     tags=["ForgotPassword"],
     summary="Enviar código de reset de senha",
     description="Gera e envia um código de 6 dígitos para redefinição de senha válido por 10 minutos.",
-    responses={
-        200: {"description": "Solicitação processada com sucesso"},
-    },
 )
 async def send_password_reset(
     data: SendPasswordResetSchema,
@@ -148,20 +173,23 @@ async def send_password_reset(
 
 @auth_router.post(
     "/forgotpassword/check",
+    operation_id="auth_forgot_password_check",
     response_model=CheckPasswordResetResponseSchema,
+    response_description="Código validado com sucesso",
     status_code=status.HTTP_200_OK,
     tags=["ForgotPassword"],
     summary="Validar código de reset de senha",
     description="Valida o código de 6 dígitos enviado ao usuário e retorna um token temporário para alteração de senha.",
     responses={
-        200: {"description": "Código validado com sucesso"},
         400: {
             "model": ErrorResponseSchema,
             "description": "Código inválido, expirado ou já utilizado",
+            "content": _error_example("INVALID_CODE", "Código de reset inválido."),
         },
         404: {
             "model": ErrorResponseSchema,
             "description": "Solicitação de reset ou usuário não encontrado",
+            "content": _error_example("NOT_FOUND", "Recurso não encontrado."),
         },
     },
 )
@@ -174,20 +202,25 @@ async def check_password_reset(
 
 @auth_router.post(
     "/forgotpassword/reset",
+    operation_id="auth_forgot_password_reset",
     response_model=ResetPasswordResponseSchema,
+    response_description="Senha alterada com sucesso",
     status_code=status.HTTP_200_OK,
     tags=["ForgotPassword"],
     summary="Resetar senha do usuário",
     description="Redefine a senha do usuário usando o token obtido em /forgotpassword/check e retorna novos tokens JWT.",
     responses={
-        200: {"description": "Senha alterada com sucesso"},
         401: {
             "model": ErrorResponseSchema,
             "description": "Token de reset inválido ou expirado",
+            "content": _error_example(
+                "INVALID_TOKEN", "Token inválido ou expirado."
+            ),
         },
         404: {
             "model": ErrorResponseSchema,
             "description": "Usuário não encontrado",
+            "content": _error_example("USER_NOT_FOUND", "Usuário não encontrado."),
         },
     },
 )

@@ -3,7 +3,31 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI()
+from src.core import AppError, app_error_handler
+from src.routes import routes
+
+app = FastAPI(
+    title="Python Base Template API",
+    description="Documentação da API utilizando FastAPI e SQLAlchemy Async",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json",
+    openapi_tags=[
+        {
+            "name": "Health",
+            "description": "Verificação de saúde e status da aplicação",
+        },
+        {
+            "name": "Auth",
+            "description": "Registro, login, renovação de tokens JWT e logout",
+        },
+        {
+            "name": "ForgotPassword",
+            "description": "Fluxo de recuperação e redefinição de senha",
+        },
+    ],
+)
 
 origins = [
     "http://localhost",
@@ -20,9 +44,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.add_exception_handler(AppError, app_error_handler)
+app.include_router(routes)
 
 
-
-@app.get("/")
+@app.get("/", tags=["Root"], summary="Boas-vindas da API")
 async def root() -> dict[str, Any]:
     return {"detail": "Welcome to the API"}

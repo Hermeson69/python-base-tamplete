@@ -13,3 +13,8 @@ apply-migrate:
 rollback:
 	uv run alembic downgrade $(if $(to),$(to),-1)
 
+docker-up:
+	docker compose up -d --build
+	
+docker-down:
+	docker compose down

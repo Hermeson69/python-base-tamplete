@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core import ErrorResponseSchema, JWTService
+from src.core import ErrorResponseSchema
 from src.db import get_async_session
+from src.shared import JWTService, clear_token, set_token
 
 from .auth_controller import AuthController
 from .auth_repository import AuthRepository
@@ -87,9 +88,12 @@ async def register(
 )
 async def login(
     data: LoginClientSchema,
+    response: Response,
     session: AsyncSession = Depends(get_async_session),
 ) -> LoginResponseSchema:
-    return await _auth_controller.login(session, data)
+    result = await _auth_controller.login(session, data)
+    set_token(response, result.access_token, result.refresh_token)
+    return result
 
 
 @auth_router.post(
@@ -118,9 +122,12 @@ async def login(
 )
 async def refresh_token(
     data: RefreshTokenSchema,
+    response: Response,
     session: AsyncSession = Depends(get_async_session),
 ) -> RefreshTokenResponseSchema:
-    return await _auth_controller.refresh_token(session, data)
+    result = await _auth_controller.refresh_token(session, data)
+    set_token(response, result.access_token, result.refresh_token)
+    return result
 
 
 @auth_router.post(
@@ -149,9 +156,12 @@ async def refresh_token(
 )
 async def logout(
     data: LogoutSchema,
+    response: Response,
     session: AsyncSession = Depends(get_async_session),
 ) -> LogoutResponseSchema:
-    return await _auth_controller.logout(session, data)
+    result = await _auth_controller.logout(session, data)
+    clear_token(response)
+    return result
 
 
 @auth_router.post(
@@ -226,6 +236,9 @@ async def check_password_reset(
 )
 async def reset_password(
     data: ResetPasswordSchema,
+    response: Response,
     session: AsyncSession = Depends(get_async_session),
 ) -> ResetPasswordResponseSchema:
-    return await _auth_controller.reset_password(session, data)
+    result = await _auth_controller.reset_password(session, data)
+    set_token(response, result.access_token, result.refresh_token)
+    return result

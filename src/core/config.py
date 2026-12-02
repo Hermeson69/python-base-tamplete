@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     JWT_SECRET_REFRESH: Optional[str] = Field(default=None, min_length=16)
     JWT_SECRET_REFRESH_EXPIRATION: str = "30d"
 
+    BLOCKED_IPS: str = ""
+
     @computed_field
     @property
     def is_dev(self) -> bool:

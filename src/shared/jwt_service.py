@@ -4,7 +4,7 @@ from typing import Any, Optional
 
 import jwt
 
-from .config import env
+from src.core import env
 
 
 def parse_expiration(value: Optional[str], default: timedelta) -> timedelta:

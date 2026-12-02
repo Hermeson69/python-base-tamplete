@@ -40,6 +40,14 @@ ERROR_MAP: dict[str, dict[str, object]] = {
         "status": 403,
         "message": "Acesso negado. Você não tem permissão para esta operação.",
     },
+    "IP_BLOCKED": {
+        "status": 403,
+        "message": "Acesso bloqueado para este endereço IP.",
+    },
+    "TOO_MANY_REQUESTS": {
+        "status": 429,
+        "message": "Muitas tentativas. Tente novamente mais tarde.",
+    },
     # Email / User Errors
     "EMAIL_ALREADY_IN_USE": {
         "status": 400,

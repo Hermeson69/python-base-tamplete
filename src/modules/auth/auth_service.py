@@ -4,7 +4,8 @@ import secrets
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core import AppError, JWTService, SecurityUtils, env
+from src.core import AppError, env
+from src.shared import JWTService, SecurityUtils
 
 from .auth_repository import AuthRepository
 from .auth_shemas import (

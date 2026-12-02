@@ -2,8 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from src.core import AppError, app_error_handler
+from src.core import AppError, app_error_handler, env
 from src.routes import routes
+from src.shared import RateLimitMiddleware
 
 
 class RootResponseSchema(BaseModel):
@@ -49,6 +50,15 @@ origins = [
 
 methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"]
 
+blocked_ips = [ip.strip() for ip in env.BLOCKED_IPS.split(",") if ip.strip()]
+
+app.add_middleware(
+    RateLimitMiddleware,
+    max_requests=20,
+    window_seconds=10,
+    block_duration_seconds=60,
+    blocked_ips=blocked_ips,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

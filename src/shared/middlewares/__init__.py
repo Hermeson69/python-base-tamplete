@@ -1,6 +1,3 @@
-from .rate_limit_middleware import RateLimitMiddleware, get_client_ip
+from .waf_cdn_middleware import WafCdnMiddleware
 
-__all__ = [
-    "RateLimitMiddleware",
-    "get_client_ip",
-]
+__all__ = ["WafCdnMiddleware"]

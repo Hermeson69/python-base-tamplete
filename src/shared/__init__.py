@@ -1,6 +1,6 @@
 from .idGenerator import IDGenerator
 from .jwt_service import JWTService, parse_expiration
-from .middlewares import RateLimitMiddleware, get_client_ip
+from .middlewares import WafCdnMiddleware
 from .security import SecurityUtils
 from .set_token import (
     ACCESS_TOKEN_COOKIE,
@@ -15,11 +15,10 @@ __all__ = [
     "ACCESS_TOKEN_COOKIE",
     "JWTService",
     "REFRESH_TOKEN_COOKIE",
-    "RateLimitMiddleware",
     "SecurityUtils",
+    "WafCdnMiddleware",
     "clear_token",
     "generate_id",
-    "get_client_ip",
     "parse_expiration",
     "set_token",
 ]

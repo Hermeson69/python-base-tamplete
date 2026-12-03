@@ -44,6 +44,10 @@ ERROR_MAP: dict[str, dict[str, object]] = {
         "status": 403,
         "message": "Acesso bloqueado para este endereço IP.",
     },
+    "WAF_BLOCKED": {
+        "status": 403,
+        "message": "Requisição bloqueada pelo WAF por conter padrão suspeito.",
+    },
     "TOO_MANY_REQUESTS": {
         "status": 429,
         "message": "Muitas tentativas. Tente novamente mais tarde.",

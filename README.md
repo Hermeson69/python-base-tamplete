@@ -2,7 +2,7 @@
 
 #### Base infra fro this project
 
-![Arquitetura da aplicação](doc/image%20copy.png)
+![Arquitetura da aplicação](doc/image.png)
 
 ##### It is a basic back-end architecture capable of supporting dozens of users simultaneously.
 

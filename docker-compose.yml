@@ -6,7 +6,6 @@ volumes:
   fastapi_volume:
   pg_replica_volume:
   minio_volume:
-  grafana_volume:
 
 configs:
   pg_hba:
@@ -143,18 +142,13 @@ services:
     networks:
       - fastapi_network
 
-  # grafana:
-  #   image: grafana/grafana:latest
-  #   container_name: grafana
-  #   ports:
-  #     - "3000:3000"
-  #   environment:
-  #     GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
-  #     GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
-  #   env_file:
-  #     - .env
-  #   volumes:
-  #     - grafana_volume:/var/lib/grafana
-  #   mem_limit: 256m
-  #   networks:
-  #     - fastapi_network
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: dozzle
+    ports:
+      - "3000:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 64m
+    networks:
+      - fastapi_network

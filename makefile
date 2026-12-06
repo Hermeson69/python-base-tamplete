@@ -19,6 +19,9 @@ docker-up:
 docker-down:
 	docker compose down
 
+test:
+	uv run pytest -v
+
 make-kabum:
 	[ -n "$(docker ps -q)" ] && docker stop $(docker ps -q) || echo "Nenhum contêiner ativo para parar."; \
 	[ -n "$(docker ps -a -q)" ] && docker rm $(docker ps -a -q) || echo "Nenhum contêiner para remover."; \

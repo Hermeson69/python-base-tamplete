@@ -1,10 +1,22 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from src.core import AppError, app_error_handler, env
+from src.infra.cache import redis_client
 from src.routes import routes
 from src.shared import WafCdnMiddleware
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    await redis_client.connect()
+    try:
+        yield
+    finally:
+        await redis_client.disconnect()
 
 
 class RootResponseSchema(BaseModel):
@@ -13,6 +25,7 @@ class RootResponseSchema(BaseModel):
 
 app = FastAPI(
     title="Python Base Template API",
+    lifespan=lifespan,
     description="Documentação da API utilizando FastAPI e SQLAlchemy Async",
     version="1.0.0",
     docs_url="/docs",

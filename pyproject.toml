@@ -20,6 +20,7 @@ dependencies = [
     "pyjwt[crypto]>=2.15.1",
     "python-dotenv>=1.2.1",
     "python-multipart>=0.0.20",
+    "redis>=7.0.1",
     "sqlalchemy[asyncio]>=2.0.57",
     "structlog>=25.5.0",
     "uuid6>=2025.0.1",
@@ -28,6 +29,12 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["src"]
+asyncio_mode = "auto"
 
 
 [dependency-groups]
